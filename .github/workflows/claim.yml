@@ -1,6 +1,8 @@
 name: glacc-auto claim
 
 on:
+  schedule:
+    - cron: '0 1 * * *'   # UTC 01:00 = 北京时间 09:00
   workflow_dispatch:
 
 jobs:
@@ -17,12 +19,6 @@ jobs:
       - name: Build CLI
         run: dotnet build src/GlaccAuto.Cli/GlaccAuto.Cli.csproj -c Release
 
-      - name: List output DLLs
-        run: |
-          Get-ChildItem -Recurse src/GlaccAuto.Cli/bin/Release -Include *.dll,*.so,*.dylib | Select-Object -ExpandProperty FullName
-          Write-Host "--- runtimes dir ---"
-          Get-ChildItem -Recurse src/GlaccAuto.Cli/bin/Release -Directory -Filter runtimes -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName
-
       - name: Run claim
         env:
           GLACC_PHONE: ${{ secrets.GLACC_PHONE }}
@@ -30,4 +26,24 @@ jobs:
           GLACC_ACCESS_TOKEN: ${{ secrets.GLACC_ACCESS_TOKEN }}
           GLACC_REFRESH_TOKEN: ${{ secrets.GLACC_REFRESH_TOKEN }}
           GLACC_INSTALL_SALT: ${{ secrets.GLACC_INSTALL_SALT }}
+          GLACC_SUMMARY_PATH: claim-summary.txt
         run: dotnet run --project src/GlaccAuto.Cli/GlaccAuto.Cli.csproj -c Release
+
+      - name: Push to Server酱
+        if: always()
+        shell: pwsh
+        run: |
+          $title = "glacc-auto 每日领取"
+          if (Test-Path claim-summary.txt) {
+            $desp = Get-Content claim-summary.txt -Raw -Encoding UTF8
+          } else {
+            $desp = "未生成 summary，请查看 Actions 日志"
+          }
+          $key = "${{ secrets.SERVERCHAN_KEY }}"
+          if ([string]::IsNullOrEmpty($key)) {
+            Write-Host "未配置 SERVERCHAN_KEY，跳过推送"
+            exit 0
+          }
+          $body = @{ title = $title; desp = $desp }
+          $resp = Invoke-RestMethod -Method Post -Uri "https://sctapi.ftqq.com/$key.send" -Body $body
+          Write-Host "Server酱响应：$($resp | ConvertTo-Json -Compress)"
