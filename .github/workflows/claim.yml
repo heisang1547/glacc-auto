@@ -17,9 +17,6 @@ jobs:
       - name: Build CLI
         run: dotnet build src/GlaccAuto.Cli/GlaccAuto.Cli.csproj -c Release
 
-      - name: List output DLLs
-        run: Get-ChildItem -Recurse src/GlaccAuto.Cli/bin/Release -Include *.dll | Select-Object -ExpandProperty FullName
-
       - name: Run claim
         env:
           GLACC_PHONE: ${{ secrets.GLACC_PHONE }}
@@ -27,4 +24,4 @@ jobs:
           GLACC_ACCESS_TOKEN: ${{ secrets.GLACC_ACCESS_TOKEN }}
           GLACC_REFRESH_TOKEN: ${{ secrets.GLACC_REFRESH_TOKEN }}
           GLACC_INSTALL_SALT: ${{ secrets.GLACC_INSTALL_SALT }}
-        run: dotnet run --project src/GlaccAuto.Cli/GlaccAuto.Cli.csproj -c Release --no-build
+        run: dotnet run --project src/GlaccAuto.Cli/GlaccAuto.Cli.csproj -c Release
