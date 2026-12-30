@@ -1,9 +1,7 @@
-      - name: List output DLLs
-        run: Get-ChildItem -Recurse src/GlaccAuto.Cli/bin/Release -Include *.dll | Select-Object -ExpandProperty FullName
-        name: glacc-auto claim
+name: glacc-auto claim
 
 on:
-  workflow_dispatch:      # 先只用手动触发，跑通后再开 schedule
+  workflow_dispatch:
 
 jobs:
   claim:
@@ -15,6 +13,9 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+
+      - name: List output DLLs
+        run: Get-ChildItem -Recurse src/GlaccAuto.Cli/bin/Release -Include *.dll | Select-Object -ExpandProperty FullName
 
       - name: Build CLI
         run: dotnet build src/GlaccAuto.Cli/GlaccAuto.Cli.csproj -c Release
