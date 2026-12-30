@@ -1,4 +1,6 @@
-name: glacc-auto claim
+      - name: List output DLLs
+        run: Get-ChildItem -Recurse src/GlaccAuto.Cli/bin/Release -Include *.dll | Select-Object -ExpandProperty FullName
+        name: glacc-auto claim
 
 on:
   workflow_dispatch:      # 先只用手动触发，跑通后再开 schedule
